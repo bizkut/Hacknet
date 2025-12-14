@@ -1,0 +1,16 @@
+# Build output
+Source/bin/
+Source/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build logs
+build_log.txt
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store

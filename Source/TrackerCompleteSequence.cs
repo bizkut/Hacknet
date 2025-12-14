@@ -1,0 +1,56 @@
+﻿// Decompiled with JetBrains decompiler
+// Type: Hacknet.TrackerCompleteSequence
+// Assembly: Hacknet, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+// MVID: 53A81A13-3A29-48FF-8C4F-EAB5283AEBE4
+// Assembly location: E:\GOG Games\Hacknet\Hacknet.exe
+
+#nullable disable
+namespace Hacknet;
+
+public static class TrackerCompleteSequence
+{
+  public static float MinTrackTime = 10f;
+  public static float MaxTrackTime = 20f;
+  public static bool NextCompleteForkbombShouldTrace;
+  internal static string ForkbombCompleteTraceIP = (string) null;
+
+  internal static void TrackComplete(object osobj, Computer source)
+  {
+    OS os = (OS) osobj;
+    os.TrackersInProgress.Clear();
+    Folder folder = source.files.root.searchForFolder("log");
+    for (int index = 0; index < folder.files.Count; ++index)
+    {
+      string data = folder.files[index].data;
+      if (data.Contains(os.thisComputer.ip) && (data.Contains("FileCopied") || data.Contains("FileDeleted") || data.Contains("FileMoved")))
+      {
+        folder.files.RemoveAt(index);
+        --index;
+      }
+    }
+    HackerScriptExecuter.runScript("HackerScripts/TrackSequence.txt", (object) os, source.ip);
+  }
+
+  internal static bool CompShouldStartTrackerFromLogs(object osobj, Computer c, string targetIP = null)
+  {
+    OS os = (OS) osobj;
+    Folder folder = c.files.root.searchForFolder("log");
+    if (targetIP == null)
+      targetIP = os.thisComputer.ip;
+    for (int index = 0; index < folder.files.Count; ++index)
+    {
+      string data = folder.files[index].data;
+      if (data.Contains(targetIP) && (data.Contains("FileCopied") || data.Contains("FileDeleted") || data.Contains("FileMoved")))
+        return true;
+    }
+    return false;
+  }
+
+  internal static void TriggerETAS(object osobj) => ((OS) osobj).timerExpired();
+
+  internal static void FlagNextForkbombCompletionToTrace(string source)
+  {
+    TrackerCompleteSequence.NextCompleteForkbombShouldTrace = true;
+    TrackerCompleteSequence.ForkbombCompleteTraceIP = source;
+  }
+}
